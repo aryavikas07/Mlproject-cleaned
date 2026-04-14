@@ -1,26 +1,111 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FWI Prediction</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
 <body>
-    <div class="login">
-       <h1>FWI Prediction</h1>
-   
-        <!-- Main Input For Receiving Query to our ML -->
-       <form action="{{ url_for('predict_datapoint')}}" method="post">
-         <input type="text" name="Temperature" placeholder="Temperature" required="required" /><br>
-           <input type="text" name="RH" placeholder="RH" required="required" /><br>
-           <input type="text" name="Ws" placeholder="Ws" required="required" /><br>
-           <input type="text" name="Rain" placeholder="Rain" required="required" /><br>
-           <input type="text" name="FFMC" placeholder="FFMC" required="required" /><br>
-           <input type="text" name="DMC" placeholder="DMC" required="required" /><br>
-           <input type="text" name="ISI" placeholder="ISI" required="required" /><br>
-           <input type="text" name="Classes" placeholder="Classes" required="required" /><br>
-           <input type="text" name="Region" placeholder="Region" required="required" /><br>
-   
-   
-   
-           <button type="submit" class="btn btn-primary btn-block btn-large">Predict</button>
-       </form>
-    <h2>
-       THE FWI prediction is {{result}}
-    </h2>
-   <body>
+    <main class="page-shell">
+        <section class="hero-card">
+            <div class="hero-grid">
+                <div class="hero-copy">
+                    <p class="eyebrow">Wildfire Risk Modeling</p>
+                    <h1>FWI Prediction Dashboard</h1>
+                    <p class="subtitle">
+                        Estimate the Fire Weather Index from environmental conditions using a trained regression pipeline and a saved preprocessing scaler.
+                    </p>
+                    <div class="hero-notes">
+                        <div class="hero-note">
+                            <span class="hero-note-label">Model Inputs</span>
+                            <p>Weather readings, fire class encoding, and region encoding.</p>
+                        </div>
+                        <div class="hero-note">
+                            <span class="hero-note-label">Use Case</span>
+                            <p>Portfolio-ready Flask interface for ML inference with preserved training assets.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <aside class="hero-panel">
+                    <p class="panel-kicker">Prediction Flow</p>
+                    <ol class="panel-list">
+                        <li>Enter weather indicators and select encoded class and region.</li>
+                        <li>Submit the form to run scaling and prediction through the saved model.</li>
+                        <li>Review the predicted Fire Weather Index in the result panel below.</li>
+                    </ol>
+                </aside>
+            </div>
+
+            <form action="{{ url_for('predict_datapoint') }}" method="post" class="prediction-form">
+                <div class="form-section">
+                    <div class="section-heading">
+                        <h2>Environmental Inputs</h2>
+                        <p>Provide the numeric readings used by the model pipeline.</p>
+                    </div>
+                    <div class="form-grid">
+                        {% for field in numeric_fields %}
+                        <div class="form-group">
+                            <label for="{{ field.name }}">{{ field.label }}</label>
+                            <input
+                                type="number"
+                                step="{{ field.step }}"
+                                id="{{ field.name }}"
+                                name="{{ field.name }}"
+                                placeholder="{{ field.placeholder }}"
+                                value="{{ form_data.get(field.name, '') }}"
+                                required
+                            >
+                            {% if field.help_text %}
+                            <small class="field-help">{{ field.help_text }}</small>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-heading">
+                        <h2>Encoded Categorical Inputs</h2>
+                        <p>These selectors match the training-time encodings used by the saved artifacts.</p>
+                    </div>
+                    <div class="form-grid compact-grid">
+                        {% for field in select_fields %}
+                        <div class="form-group">
+                            <label for="{{ field.name }}">{{ field.label }}</label>
+                            <select id="{{ field.name }}" name="{{ field.name }}" required>
+                                <option value="">Select {{ field.label|lower }}</option>
+                                {% for value, label in field.options %}
+                                <option value="{{ value }}" {% if form_data.get(field.name) == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            <small class="field-help">{{ field.help_text }}</small>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <button type="submit" class="btn">Predict FWI</button>
+            </form>
+
+            {% if error %}
+            <div class="message-box error-box">
+                <h2>Input Error</h2>
+                <p>{{ error }}</p>
+            </div>
+            {% endif %}
+
+            {% if results is not none %}
+            <div class="message-box result-box">
+                <div>
+                    <p class="result-label">Prediction Result</p>
+                    <h2>Estimated Fire Weather Index</h2>
+                </div>
+                <p class="result-value">{{ results }}</p>
+            </div>
+            {% endif %}
+        </section>
+    </main>
+</body>
 </html>

@@ -1,0 +1,16 @@
+.git
+.gitignore
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.venv/
+venv/
+archive/
+tests/
+flask_err.txt
+flask_out.txt
+flask5001_err.txt
+flask5001_out.txt
+README.md
